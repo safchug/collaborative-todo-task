@@ -1,0 +1,197 @@
+### Task Service API Tests
+### Base URL
+@baseUrl = http://localhost:3001
+@taskId = {{createTask.response.body.taskId}}
+
+### Health Check
+GET {{baseUrl}}/tasks/health/check
+
+###
+
+### Create Task
+# @name createTask
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Implement user authentication",
+  "description": "Add JWT authentication to the API with refresh tokens",
+  "boardId": "board-123",
+  "columnId": "col-todo",
+  "priority": "HIGH",
+  "assigneeId": "user-456",
+  "tags": ["backend", "security", "authentication"],
+  "dueDate": "2025-12-31T23:59:59.000Z",
+  "position": 0
+}
+
+###
+
+### Create Another Task
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Setup CI/CD pipeline",
+  "description": "Configure GitHub Actions for automated testing and deployment",
+  "boardId": "board-123",
+  "columnId": "col-todo",
+  "priority": "MEDIUM",
+  "tags": ["devops", "ci-cd"],
+  "position": 1
+}
+
+###
+
+### Get All Tasks for Board
+GET {{baseUrl}}/tasks/board/board-123
+
+###
+
+### Get Task by ID (Replace with actual task ID)
+GET {{baseUrl}}/tasks/{{taskId}}
+
+###
+
+### Update Task
+PUT {{baseUrl}}/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "title": "Implement user authentication - Updated",
+  "status": "IN_PROGRESS",
+  "priority": "URGENT",
+  "description": "Updated description with more details"
+}
+
+###
+
+### Move Task to Different Column
+PUT {{baseUrl}}/tasks/{{taskId}}/move
+Content-Type: application/json
+
+{
+  "targetColumnId": "col-in-progress",
+  "targetPosition": 0
+}
+
+###
+
+### Assign Task to User
+PUT {{baseUrl}}/tasks/{{taskId}}/assign/user-789
+
+###
+
+### Delete Task
+DELETE {{baseUrl}}/tasks/{{taskId}}
+
+###
+
+### Test with Different Priorities
+
+### LOW Priority Task
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Update documentation",
+  "boardId": "board-123",
+  "columnId": "col-todo",
+  "priority": "LOW",
+  "tags": ["documentation"]
+}
+
+###
+
+### URGENT Priority Task
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Fix critical security vulnerability",
+  "description": "URGENT: SQL injection vulnerability found in login endpoint",
+  "boardId": "board-123",
+  "columnId": "col-in-progress",
+  "priority": "URGENT",
+  "tags": ["security", "bugfix", "urgent"]
+}
+
+###
+
+### Test All Status Updates
+
+### Create Task for Status Testing
+# @name statusTest
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Test Task for Status Transitions",
+  "boardId": "board-123",
+  "columnId": "col-todo",
+  "priority": "MEDIUM"
+}
+
+###
+
+### Move to IN_PROGRESS
+@statusTaskId = {{statusTest.response.body.taskId}}
+
+PUT {{baseUrl}}/tasks/{{statusTaskId}}
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}
+
+###
+
+### Move to IN_REVIEW
+PUT {{baseUrl}}/tasks/{{statusTaskId}}
+Content-Type: application/json
+
+{
+  "status": "IN_REVIEW"
+}
+
+###
+
+### Move to DONE
+PUT {{baseUrl}}/tasks/{{statusTaskId}}
+Content-Type: application/json
+
+{
+  "status": "DONE"
+}
+
+###
+
+### Test Error Handling
+
+### Get Non-existent Task
+GET {{baseUrl}}/tasks/non-existent-id
+
+###
+
+### Create Task with Missing Required Fields
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Task without board"
+}
+
+###
+
+### Create Task with Invalid Priority
+POST {{baseUrl}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Invalid Priority Task",
+  "boardId": "board-123",
+  "columnId": "col-todo",
+  "priority": "SUPER_HIGH"
+}
+
+###
